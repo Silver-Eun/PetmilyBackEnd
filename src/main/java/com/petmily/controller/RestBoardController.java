@@ -4,6 +4,7 @@ import com.petmily.domain.*;
 import com.petmily.service.BoardService;
 import com.petmily.service.EmailService;
 import com.petmily.service.ProductService;
+import com.petmily.service.UploadStorage;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
@@ -196,7 +197,7 @@ public class RestBoardController {
 	public ResponseEntity<?> reviewInsert(ReviewDTO dto) throws IllegalStateException, IOException {
 		ResponseEntity<?> result = null;
 
-		String realPath = "C:\\Team119\\petmily\\src\\main\\119\\public\\Images\\reviews\\";
+		String realPath = UploadStorage.directory().toString() + File.separator;
 
 		String file1, file2 = "";
 		String file3, file4 = "";
@@ -204,8 +205,8 @@ public class RestBoardController {
 		MultipartFile[] uploadfile1 = dto.getUploadfile1();
 		if (uploadfile1 != null && uploadfile1.length > 0) {
 			// 첫 번째 파일 처리
-			file1 = realPath + uploadfile1[0].getOriginalFilename();
-			file2 = uploadfile1[0].getOriginalFilename();
+			file1 = realPath + UploadStorage.safeFilename(uploadfile1[0]);
+			file2 = UploadStorage.safeFilename(uploadfile1[0]);
 
 			// 중복 파일명 처리
 			File file = new File(file1);
@@ -242,8 +243,8 @@ public class RestBoardController {
 
 			// 두 번째 파일 처리
 			if (uploadfile1.length > 1) {
-				file3 = realPath + uploadfile1[1].getOriginalFilename();
-				file4 = uploadfile1[1].getOriginalFilename();
+				file3 = realPath + UploadStorage.safeFilename(uploadfile1[1]);
+				file4 = UploadStorage.safeFilename(uploadfile1[1]);
 
 				// 중복 파일명 처리 (두 번째 파일)
 				File file2nd = new File(file3);
@@ -299,17 +300,17 @@ public class RestBoardController {
 	public ResponseEntity<?> updateBoardReview(ReviewDTO dto) throws IllegalStateException, IOException {
 		ResponseEntity<?> result = null;
 
-		String realPath = "C:\\Team119\\petmily\\src\\main\\119\\public\\Images\\reviews\\";
+		String realPath = UploadStorage.directory().toString() + File.separator;
 		String file1, file2 = "";
 		String file3, file4 = "";
 
 		if (!dto.getUploadfile1()[0].isEmpty()) {
 			MultipartFile[] uploadfile1 = dto.getUploadfile1();
 			if (uploadfile1 != null && uploadfile1.length > 0
-					&& dto.getReview_image1() != uploadfile1[0].getOriginalFilename()) {
-				file1 = realPath + uploadfile1[0].getOriginalFilename(); // 저장경로 완성
+					&& dto.getReview_image1() != UploadStorage.safeFilename(uploadfile1[0])) {
+				file1 = realPath + UploadStorage.safeFilename(uploadfile1[0]); // 저장경로 완성
 				uploadfile1[0].transferTo(new File(file1)); // 해당경로에 저장(붙여넣기)
-				file2 = uploadfile1[0].getOriginalFilename();
+				file2 = UploadStorage.safeFilename(uploadfile1[0]);
 
 				dto.setReview_image1(file2);
 			}
@@ -319,10 +320,10 @@ public class RestBoardController {
 
 		if (!dto.getUploadfile2().isEmpty()) {
 			MultipartFile uploadfile2 = dto.getUploadfile2();
-			if (uploadfile2 != null && dto.getReview_image2() != uploadfile2.getOriginalFilename()) {
-				file3 = realPath + uploadfile2.getOriginalFilename(); // 저장경로 완성
+			if (uploadfile2 != null && dto.getReview_image2() != UploadStorage.safeFilename(uploadfile2)) {
+				file3 = realPath + UploadStorage.safeFilename(uploadfile2); // 저장경로 완성
 				uploadfile2.transferTo(new File(file3)); // 해당경로에 저장(붙여넣기)
-				file4 = uploadfile2.getOriginalFilename();
+				file4 = UploadStorage.safeFilename(uploadfile2);
 
 				dto.setReview_image2(file4);
 			}
@@ -432,16 +433,16 @@ public class RestBoardController {
 	public ResponseEntity<?> reviewUpdate(ReviewDTO dto) throws IllegalStateException, IOException {
 		ResponseEntity<?> result = null;
 
-		String realPath = "C:\\Team119\\petmily\\src\\main\\webapp\\resources\\uploadImages\\";
+		String realPath = UploadStorage.directory().toString() + File.separator;
 		String file1, file2 = "";
 		String file3, file4 = "";
 
 		MultipartFile[] uploadfile1 = dto.getUploadfile1();
 		if (uploadfile1 != null && !uploadfile1[0].isEmpty()
-				&& dto.getReview_image1() != uploadfile1[0].getOriginalFilename()) {
-			file1 = realPath + uploadfile1[0].getOriginalFilename(); // 저장경로 완성
+				&& dto.getReview_image1() != UploadStorage.safeFilename(uploadfile1[0])) {
+			file1 = realPath + UploadStorage.safeFilename(uploadfile1[0]); // 저장경로 완성
 			uploadfile1[0].transferTo(new File(file1)); // 해당경로에 저장(붙여넣기)
-			file2 = "resources/uploadImages/" + uploadfile1[0].getOriginalFilename();
+			file2 = UploadStorage.safeFilename(uploadfile1[0]);
 
 			dto.setReview_image1(file2);
 		} else {
@@ -450,10 +451,10 @@ public class RestBoardController {
 
 		MultipartFile uploadfile2 = dto.getUploadfile2();
 		if (uploadfile2 != null && !uploadfile2.isEmpty()
-				&& dto.getReview_image2() != uploadfile2.getOriginalFilename()) {
-			file3 = realPath + uploadfile2.getOriginalFilename(); // 저장경로 완성
+				&& dto.getReview_image2() != UploadStorage.safeFilename(uploadfile2)) {
+			file3 = realPath + UploadStorage.safeFilename(uploadfile2); // 저장경로 완성
 			uploadfile2.transferTo(new File(file3)); // 해당경로에 저장(붙여넣기)
-			file4 = "resources/uploadImages/" + uploadfile2.getOriginalFilename();
+			file4 = UploadStorage.safeFilename(uploadfile2);
 
 			dto.setReview_image2(file4);
 		} else {

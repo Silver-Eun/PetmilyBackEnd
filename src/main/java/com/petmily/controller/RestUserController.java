@@ -42,18 +42,16 @@ public class RestUserController {
 
         // 2) 서비스 처리
         dto = service.selectOne(dto);
-        log.info("dto =" + dto);
-        log.info("dto.getUser_id =" + dto.getUser_id());
-        log.info("dto.getUser_name =" + dto.getUser_name());
+        if (dto == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
 
         // DB에 저장된 암호화된 비밀번호
         String encryptedPassword = dto.getUser_password();
 
         // 클라이언트에서 받은 비밀번호를 암호화
-        String encodedPassword = passwordEncoder.encode(password);
 
-        if (dto != null && id.equals(dto.getUser_id()) && passwordEncoder.matches(password, encryptedPassword)) {
-            HttpSession session = request.getSession(); // 세션 가져오기
+        if (id != null && password != null && id.equals(dto.getUser_id()) && passwordEncoder.matches(password, encryptedPassword)) {
+            HttpSession session = request.getSession();
+            request.changeSessionId(); // 세션 가져오기
             session.setAttribute("loginID", dto.getUser_id());  // 세션에 로그인 정보 저장
             session.setAttribute("loginName", dto.getUser_name());
 
@@ -169,8 +167,6 @@ public class RestUserController {
             // 임시 비밀번호 생성
             String temporaryPassword = generateTemporaryPassword(10); // 예를 들어 10자리의 임시 비밀번호 생성
 
-            log.info("foundUserPW =" + foundUserPW);
-            log.info("temporaryPassword =" + temporaryPassword);
 
             // 임시 비밀번호를 암호화
             String encryptedTemporaryPassword = passwordEncoder.encode(temporaryPassword);
@@ -178,7 +174,6 @@ public class RestUserController {
             // DB에 암호화된 임시 비밀번호 업데이트
             boolean updated = service.randompw(userId, encryptedTemporaryPassword);
 
-            log.info("encryptedTemporaryPassword = " + encryptedTemporaryPassword);
             log.info("updated =" + updated);
 
             if (updated) {
@@ -195,9 +190,12 @@ public class RestUserController {
     }
 
     @DeleteMapping(value = "/selfDelete/{user_id}")
-    public ResponseEntity<?> delete(@PathVariable("user_id") String userId, UserDTO dto) {
+    public ResponseEntity<?> delete(HttpServletRequest request, @PathVariable("user_id") String userId, UserDTO dto) {
+        HttpSession session = request.getSession(false);
+        if (session == null || !userId.equals(session.getAttribute("loginID"))) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         dto.setUser_id(userId);
         if (service.delete(dto) > 0) {
+            session.invalidate();
             log.info("회원 삭제 성공 => " + HttpStatus.OK);
             return new ResponseEntity<String>("회원 삭제 성공", HttpStatus.OK);
         } else {
@@ -213,10 +211,12 @@ public class RestUserController {
 
         if (loggedInUserID != null) {
             // 로그인된 사용자일 때의 처리
+            dto.setUser_id(loggedInUserID);
             UserDTO id = service.selectOne(dto);
 
             if (id != null) {
-                return ResponseEntity.status(HttpStatus.OK).body(dto);
+                id.setUser_password(null);
+                return ResponseEntity.status(HttpStatus.OK).body(id);
             } else {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body("존재하지 않는 회원입니다.");
             }
@@ -227,7 +227,8 @@ public class RestUserController {
     }
 
     @PostMapping(value = "/update/{user_id}")
-    public ResponseEntity<String> update(@PathVariable("user_id") String userId, @RequestBody UserDTO dto) {
+    public ResponseEntity<String> update(HttpSession session, @PathVariable("user_id") String userId, @RequestBody UserDTO dto) {
+        if (!userId.equals(session.getAttribute("loginID"))) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("접근 권한이 없습니다.");
         dto.setUser_id(userId);
 
         int updateResult = service.update(dto);
@@ -242,7 +243,8 @@ public class RestUserController {
     }
 
     @PostMapping(value = "/pwupdate/{user_id}")
-    public ResponseEntity<String> pwupdate(HttpServletRequest request, @PathVariable("user_id") String userId, @RequestBody UserDTO dto) {
+    public ResponseEntity<String> pwupdate(HttpSession session, @PathVariable("user_id") String userId, @RequestBody UserDTO dto) {
+        if (!userId.equals(session.getAttribute("loginID"))) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("접근 권한이 없습니다.");
         dto.setUser_id(userId);
 
         // 비밀번호 암호화
@@ -265,7 +267,8 @@ public class RestUserController {
     }
 
     @PostMapping(value = "/checkPassword/{user_id}")
-    public ResponseEntity<String> checkPassword(@PathVariable("user_id") String user_id, @RequestBody UserDTO dto) {
+    public ResponseEntity<String> checkPassword(HttpSession session, @PathVariable("user_id") String user_id, @RequestBody UserDTO dto) {
+        if (!user_id.equals(session.getAttribute("loginID"))) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("접근 권한이 없습니다.");
         //입력받은 비밀번호
         String inputPassword = dto.getUser_password();
 
@@ -274,8 +277,6 @@ public class RestUserController {
         //데이터베이스에서 가져온 비밀번호
         String storedEncryptedPassword = mapper.checkUserPw(user_id);
         log.info("userId =" + user_id);
-        log.info("inputPassword =" + inputPassword);
-        log.info("storedEncryptedPassword =" + storedEncryptedPassword);
         if (storedEncryptedPassword != null) {
             // 비밀번호 비교
             if (passwordEncoder.matches(inputPassword, storedEncryptedPassword)) {

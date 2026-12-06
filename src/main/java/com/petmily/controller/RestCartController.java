@@ -10,6 +10,8 @@ import org.json.simple.parser.JSONParser;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -44,8 +46,9 @@ public class RestCartController {
 
     // ** 리액트 장바구니 상품 삭제
     @DeleteMapping("/cdelete/{ii}/{jj}")
-    public ResponseEntity<?> cdelete(@PathVariable("ii") String user_id, @PathVariable("jj") int product_id,
+    public ResponseEntity<?> cdelete(HttpSession session, @PathVariable("ii") String user_id, @PathVariable("jj") int product_id,
                                      CartDTO dto) {
+        if (!user_id.equals(session.getAttribute("loginID"))) return new ResponseEntity<>(HttpStatus.FORBIDDEN);
         dto.setUser_id(user_id);
         dto.setProduct_id(product_id);
         if (cservice.delete(dto) > 0) {
@@ -149,12 +152,20 @@ public class RestCartController {
     // ===============================================================
 
     @PostMapping(value = "/order")
-    public ResponseEntity<String> order(HttpSession session, @RequestBody OrderProductDTO opdto, OrderDetailDTO oddto) {
+    @Transactional
+    public ResponseEntity<String> order(HttpSession session, @RequestBody OrderProductDTO opdto) {
 
         try {
+            String userId = (String) session.getAttribute("loginID");
+            if (userId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+            opdto.setUser_id(userId);
             // orderItems를 JSON 배열로 파싱
             JSONParser jsonParser = new JSONParser();
             JSONArray jsonArray = (JSONArray) jsonParser.parse(opdto.getOrderItems());
+            if (jsonArray.isEmpty()) return ResponseEntity.badRequest().body("주문 상품이 없습니다.");
+            if (jsonArray.size() > 100) return ResponseEntity.badRequest().body("주문 상품 수가 너무 많습니다.");
+            long total = 0;
+            List<OrderDetailDTO> orderDetails = new java.util.ArrayList<>();
 
             // 주문상세 insert
             for (Object item : jsonArray) {
@@ -162,18 +173,27 @@ public class RestCartController {
 
                 int product_id = ((Long) jsonObject.get("product_id")).intValue();
                 int product_cnt = ((Long) jsonObject.get("product_cnt")).intValue();
-                int product_price = ((Long) jsonObject.get("product_price")).intValue();
-                int promotion_discount = ((Long) jsonObject.get("promotion_discount")).intValue();
+                if (product_cnt <= 0) return ResponseEntity.badRequest().body("수량이 올바르지 않습니다.");
+                ProductDTO productQuery = new ProductDTO();
+                productQuery.setProduct_id(product_id);
+                ProductDTO product = pservice.selectOne(productQuery);
+                if (product == null || product.getProduct_price() < 0 || product.getProduct_stock() < product_cnt) {
+                    return ResponseEntity.badRequest().body("상품 재고가 부족하거나 상품이 없습니다.");
+                }
+                int discount = Math.max(0, Math.min(100, product.getPromotion_discount()));
+                int calcprice = (int) ((long) product.getProduct_price() * (100 - discount) / 100);
+                total = Math.addExact(total, Math.multiplyExact((long) calcprice, product_cnt));
+                if (total > Integer.MAX_VALUE) return ResponseEntity.badRequest().body("주문 금액이 너무 큽니다.");
 
-                int calcprice = product_price - (product_price * promotion_discount / 100);
-
-                oddto.setProduct_id(product_id);
-                oddto.setProduct_cnt(product_cnt);
-                oddto.setProduct_kind_price(calcprice);
-
-                // 주문상세 추가
-                odservice.insert(oddto);
+                OrderDetailDTO detail = new OrderDetailDTO();
+                detail.setProduct_id(product_id);
+                detail.setProduct_cnt(product_cnt);
+                detail.setProduct_kind_price(calcprice);
+                orderDetails.add(detail);
             }
+
+            opdto.setOrder_total_price((int) total);
+            for (OrderDetailDTO detail : orderDetails) odservice.insert(detail);
 
             // 재고/판매수량 변경
             pservice.updateP();
@@ -187,15 +207,23 @@ public class RestCartController {
 
             return ResponseEntity.status(HttpStatus.OK).body("주문 완료");
         } catch (Exception e) {
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             log.error("주문 중 에러 발생: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("오류 발생");
         }
     }
 
     @DeleteMapping(value = "/deleteOrder/{ii}")
+    @Transactional
     public ResponseEntity<String> dorder(HttpSession session, @PathVariable("ii") int order_key, OrderProductDTO opdto, OrderDetailDTO oddto) {
 
         try {
+            String userId = (String) session.getAttribute("loginID");
+            if (userId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+            opdto.setOrder_key(order_key);
+            OrderProductDTO order = opservice.selectOne(opdto);
+            if (order == null) return ResponseEntity.notFound().build();
+            if (!userId.equals(order.getUser_id())) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("접근 권한이 없습니다.");
             // 상품 재고/판매 수량 롤백
             pservice.updateD(order_key);
 
@@ -203,11 +231,12 @@ public class RestCartController {
             oddto.setOrder_key(order_key);
 
             // 주문 테이블에 추가
-            opservice.delete(opdto);
             odservice.delete(oddto);
+            opservice.delete(opdto);
 
             return ResponseEntity.status(HttpStatus.OK).body("주문 취소 완료");
         } catch (Exception e) {
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             log.error("** 주문 중 에러 발생: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("오류 발생");
         }
@@ -218,6 +247,7 @@ public class RestCartController {
     @GetMapping("/orderproductList")
     public ResponseEntity<List<OrderProductDTO>> orderProductList(HttpSession session) {
         String user_id = (String) session.getAttribute("loginID");
+        if (user_id == null) return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         List<OrderProductDTO> OrderProductList = odservice.selectListP(user_id);
         return new ResponseEntity<>(OrderProductList, HttpStatus.OK);
     }

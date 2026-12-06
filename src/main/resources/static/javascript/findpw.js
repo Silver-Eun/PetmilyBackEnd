@@ -20,16 +20,10 @@ function findpw() {
     };
 
     axios.post(url, data)
-        .then(response => {
-            if (response.data && response.data.user_password) {
-                alert(`찾은 패스워드: ${response.data.user_password}`);
-            } else {
-                alert('해당 정보로 패스워드를 찾을 수 없습니다.');
-            }
-        })
+        .then(response => alert(response.data))
         .catch(error => {
-            console.error('패스워드 찾기 실패:', error);
-            alert('패스워드를 찾을 수 없습니다.');
+            console.error("Password reset request failed:", error);
+            alert("비밀번호 재설정 요청에 실패했습니다.");
         });
 }
 
@@ -76,10 +70,6 @@ function changePassword() {
     const currentPassword = document.getElementById('password1').value;
     const newPassword = document.getElementById('newpw').value;
     const confirmPassword = document.getElementById('cpassword2').value;
-
-    console.log("currentPassword=" + currentPassword);
-    console.log("newPassword=" + newPassword);
-    console.log("confirmPassword=" + confirmPassword);
 
     if (newPassword !== confirmPassword) {
         alert('새 비밀번호와 확인용 비밀번호가 일치하지 않습니다.');

@@ -2,6 +2,7 @@ package com.petmily.controller;
 
 import com.petmily.domain.UserDTO;
 import com.petmily.service.UserService;
+import com.petmily.service.EmailService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -19,6 +20,7 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.security.SecureRandom;
 
 @Controller
 @RequestMapping("api/user")
@@ -28,6 +30,7 @@ public class UserController {
 
     UserService service;
     PasswordEncoder passwordEncoder;
+    EmailService emailService;
 
     @GetMapping(value = "/Loginf")
     public String Loginf(Model model) {
@@ -150,24 +153,19 @@ public class UserController {
     }
 
     @PostMapping("/findpw")
-    public ResponseEntity<UserDTO> findUserPw(HttpSession session, @RequestBody UserDTO dto) {
-        ResponseEntity<UserDTO> result = null;
-
-        String userid = dto.getUser_id();
-        String useremail = dto.getUser_email();
-        String foundUserPW = service.foundUserPw(userid, useremail); // 해당 메서드로 사용자 아이디 찾기
-
-        log.info("dto =" + dto);
-        log.info("id =" + userid);
-        log.info("useremail =" + useremail);
-        UserDTO userDTO = new UserDTO();
-        if (foundUserPW != null) {
-            userDTO.setUser_password(foundUserPW);
-            return ResponseEntity.ok(userDTO);
-        } else {
-            // 해당 사용자를 찾을 수 없을 때 처리
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+    public ResponseEntity<?> findUserPw(HttpSession session, @RequestBody UserDTO dto) {
+        String userId = dto.getUser_id();
+        String userEmail = dto.getUser_email();
+        if (service.foundUserPw(userId, userEmail) != null) {
+            String alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+            SecureRandom random = new SecureRandom();
+            StringBuilder temporaryPassword = new StringBuilder(16);
+            for (int i = 0; i < 16; i++) temporaryPassword.append(alphabet.charAt(random.nextInt(alphabet.length())));
+            if (service.randompw(userId, passwordEncoder.encode(temporaryPassword.toString()))) {
+                emailService.sendTemporaryPasswordEmail(userEmail, temporaryPassword.toString());
+            }
         }
+        return ResponseEntity.ok("일치하는 정보가 있으면 등록된 이메일로 안내를 보냈습니다.");
     }
 
     @GetMapping("/UserList")

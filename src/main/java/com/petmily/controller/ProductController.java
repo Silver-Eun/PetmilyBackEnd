@@ -10,6 +10,7 @@ import com.petmily.service.EventService;
 import com.petmily.service.ProductImageService;
 import com.petmily.service.ProductService;
 import com.petmily.service.PromotionProductService;
+import com.petmily.service.UploadStorage;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
@@ -59,16 +60,16 @@ public class ProductController {
 
         if (uploadfilef != null && !uploadfilef.isEmpty()) {
             // 스프링부트 폴더에 저장
-            String realPath2 = "C:\\Team119\\Petmily\\src\\main\\webapp\\resources\\uploadImages\\";
-            String file2 = realPath2 + uploadfilef.getOriginalFilename();
+            String realPath2 = UploadStorage.directory().toString() + File.separator;
+            String file2 = realPath2 + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file2));
 
             // react 폴더에 저장
-            String realPath = "C:\\Team119\\Petmily\\src\\main\\119\\public\\Images\\promotion\\";
-            String file1 = realPath + uploadfilef.getOriginalFilename();
+            String realPath = UploadStorage.directory().toString() + File.separator;
+            String file1 = realPath + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file1));
 
-            file = uploadfilef.getOriginalFilename();
+            file = UploadStorage.safeFilename(uploadfilef);
         }
 
         dto.setPromotion_image(file);
@@ -98,16 +99,16 @@ public class ProductController {
         MultipartFile uploadfilef = dto.getUploadfilef();
         if (uploadfilef != null && !uploadfilef.isEmpty()) {
             // 스프링부트 폴더에 저장
-            String realPath2 = "C:\\Team119\\Petmily\\src\\main\\webapp\\resources\\uploadImages\\";
-            String file2 = realPath2 + uploadfilef.getOriginalFilename();
+            String realPath2 = UploadStorage.directory().toString() + File.separator;
+            String file2 = realPath2 + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file2));
 
             // react 폴더에 저장
-            String realPath = "C:\\Team119\\Petmily\\src\\main\\119\\public\\Images\\promotion\\";
-            String file1 = realPath + uploadfilef.getOriginalFilename();
+            String realPath = UploadStorage.directory().toString() + File.separator;
+            String file1 = realPath + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file1));
 
-            String file = uploadfilef.getOriginalFilename();
+            String file = UploadStorage.safeFilename(uploadfilef);
             dto.setPromotion_image(file);
         } else {
             PromotionProductDTO existingEvent = pmpservice.selectOne(dto);
@@ -169,16 +170,16 @@ public class ProductController {
         if (uploadfilef != null && !uploadfilef.isEmpty()) {
 
             // 스프링부트 폴더에 저장
-            String realPath2 = "C:\\Team119\\Petmily\\src\\main\\webapp\\resources\\uploadImages\\";
-            String file2 = realPath2 + uploadfilef.getOriginalFilename();
+            String realPath2 = UploadStorage.directory().toString() + File.separator;
+            String file2 = realPath2 + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file2));
 
             // react 폴더에 저장
-            String realPath = "C:\\Team119\\Petmily\\src\\main\\119\\public\\Images\\products\\";
-            String file = realPath + uploadfilef.getOriginalFilename();
+            String realPath = UploadStorage.directory().toString() + File.separator;
+            String file = realPath + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file));
 
-            mainImageFile = uploadfilef.getOriginalFilename();
+            mainImageFile = UploadStorage.safeFilename(uploadfilef);
         }
 
         dto.setProduct_mainimagepath(mainImageFile);
@@ -189,16 +190,16 @@ public class ProductController {
 
         if (uploadfilef2 != null && !uploadfilef2.isEmpty()) {
             // 스프링부트 폴더에 저장
-            String realPath = "C:\\Team119\\Petmily\\src\\main\\webapp\\resources\\uploadImages\\";
-            String file = realPath + uploadfilef2.getOriginalFilename();
+            String realPath = UploadStorage.directory().toString() + File.separator;
+            String file = realPath + UploadStorage.safeFilename(uploadfilef2);
             uploadfilef2.transferTo(new File(file));
 
             // react 폴더에 저장
-            String realPath2 = "C:\\Team119\\Petmily\\src\\main\\119\\public\\Images\\products\\";
-            String file2 = realPath2 + uploadfilef2.getOriginalFilename();
+            String realPath2 = UploadStorage.directory().toString() + File.separator;
+            String file2 = realPath2 + UploadStorage.safeFilename(uploadfilef2);
             uploadfilef2.transferTo(new File(file2));
 
-            detailImageFile = uploadfilef2.getOriginalFilename();
+            detailImageFile = UploadStorage.safeFilename(uploadfilef2);
         }
 
         dto.setProduct_detailimagepath(detailImageFile);
@@ -231,16 +232,16 @@ public class ProductController {
         if (uploadfilef != null && !uploadfilef.isEmpty()) {
 
             // 스프링부트 폴더에 저장
-            String realPath2 = "C:\\Team119\\Petmily\\src\\main\\webapp\\resources\\uploadImages\\";
-            String file2 = realPath2 + uploadfilef.getOriginalFilename();
+            String realPath2 = UploadStorage.directory().toString() + File.separator;
+            String file2 = realPath2 + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file2));
 
             // react 폴더에 저장
-            String realPath = "C:\\Team119\\Petmily\\src\\main\\119\\public\\Images\\products\\";
-            String file = realPath + uploadfilef.getOriginalFilename();
+            String realPath = UploadStorage.directory().toString() + File.separator;
+            String file = realPath + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file));
 
-            String mainImageFile = uploadfilef.getOriginalFilename();
+            String mainImageFile = UploadStorage.safeFilename(uploadfilef);
             dto.setProduct_mainimagepath(mainImageFile);
 
         } else {
@@ -252,16 +253,16 @@ public class ProductController {
         MultipartFile uploadfilef2 = dto.getUploadfilef2();
         if (uploadfilef2 != null && !uploadfilef2.isEmpty()) {
             // 스프링부트 폴더에 저장
-            String realPath2 = "C:\\Team119\\Petmily\\src\\main\\webapp\\resources\\uploadImages\\";
-            String file2 = realPath2 + uploadfilef2.getOriginalFilename();
+            String realPath2 = UploadStorage.directory().toString() + File.separator;
+            String file2 = realPath2 + UploadStorage.safeFilename(uploadfilef2);
             uploadfilef2.transferTo(new File(file2));
 
             // react 폴더에 저장
-            String realPath = "C:\\Team119\\Petmily\\src\\main\\119\\public\\Images\\products\\";
-            String file = realPath + uploadfilef2.getOriginalFilename();
+            String realPath = UploadStorage.directory().toString() + File.separator;
+            String file = realPath + UploadStorage.safeFilename(uploadfilef2);
             uploadfilef2.transferTo(new File(file));
 
-            String detailImageFile = uploadfilef2.getOriginalFilename();
+            String detailImageFile = UploadStorage.safeFilename(uploadfilef2);
             dto.setProduct_detailimagepath(detailImageFile);
         } else {
             ProductDTO existingEvent = pservice.selectOne(dto);
@@ -327,16 +328,16 @@ public class ProductController {
 
         if (uploadfilef != null && !uploadfilef.isEmpty()) {
             // 스프링부트 폴더에 저장
-            String realPath2 = "C:\\Team119\\Petmily\\src\\main\\webapp\\resources\\uploadImages\\";
-            String file2 = realPath2 + uploadfilef.getOriginalFilename();
+            String realPath2 = UploadStorage.directory().toString() + File.separator;
+            String file2 = realPath2 + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file2));
 
             // react 폴더에 저장
-            String realPath = "C:\\Team119\\Petmily\\src\\main\\119\\public\\Images\\products\\";
-            String file1 = realPath + uploadfilef.getOriginalFilename();
+            String realPath = UploadStorage.directory().toString() + File.separator;
+            String file1 = realPath + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file1));
 
-            file = uploadfilef.getOriginalFilename();
+            file = UploadStorage.safeFilename(uploadfilef);
         }
 
         dto.setProduct_imagepath(file);
@@ -366,16 +367,16 @@ public class ProductController {
         MultipartFile uploadfilef = dto.getUploadfilef();
         if (uploadfilef != null && !uploadfilef.isEmpty()) {
             // 스프링부트 폴더에 저장
-            String realPath2 = "C:\\Team119\\Petmily\\src\\main\\webapp\\resources\\uploadImages\\";
-            String file2 = realPath2 + uploadfilef.getOriginalFilename();
+            String realPath2 = UploadStorage.directory().toString() + File.separator;
+            String file2 = realPath2 + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file2));
 
             // react 폴더에 저장
-            String realPath = "C:\\Team119\\Petmily\\src\\main\\119\\public\\Images\\products\\";
-            String file1 = realPath + uploadfilef.getOriginalFilename();
+            String realPath = UploadStorage.directory().toString() + File.separator;
+            String file1 = realPath + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file1));
 
-            String file = uploadfilef.getOriginalFilename();
+            String file = UploadStorage.safeFilename(uploadfilef);
             dto.setProduct_imagepath(file);
         } else {
             ProductImageDTO existingEvent = piservice.selectOne(dto);
@@ -428,16 +429,16 @@ public class ProductController {
 
         if (uploadfilef != null && !uploadfilef.isEmpty()) {
             // 스프링부트 폴더에 저장
-            String realPath2 = "C:\\Team119\\Petmily\\src\\main\\webapp\\resources\\uploadImages\\";
-            String file2 = realPath2 + uploadfilef.getOriginalFilename();
+            String realPath2 = UploadStorage.directory().toString() + File.separator;
+            String file2 = realPath2 + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file2));
 
             // react 폴더에 저장
-            String realPath = "C:\\Team119\\Petmily\\src\\main\\119\\public\\Images\\event\\";
-            String file1 = realPath + uploadfilef.getOriginalFilename();
+            String realPath = UploadStorage.directory().toString() + File.separator;
+            String file1 = realPath + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file1));
 
-            file = uploadfilef.getOriginalFilename();
+            file = UploadStorage.safeFilename(uploadfilef);
         }
 
         dto.setEvent_imagepath(file);
@@ -466,16 +467,16 @@ public class ProductController {
         MultipartFile uploadfilef = dto.getUploadfilef();
         if (uploadfilef != null && !uploadfilef.isEmpty()) {
             // 스프링부트 폴더에 저장
-            String realPath2 = "C:\\Team119\\Petmily\\src\\main\\webapp\\resources\\uploadImages\\";
-            String file2 = realPath2 + uploadfilef.getOriginalFilename();
+            String realPath2 = UploadStorage.directory().toString() + File.separator;
+            String file2 = realPath2 + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file2));
 
             // react 폴더에 저장
-            String realPath = "C:\\Team119\\Petmily\\src\\main\\119\\public\\Images\\event\\";
-            String file1 = realPath + uploadfilef.getOriginalFilename();
+            String realPath = UploadStorage.directory().toString() + File.separator;
+            String file1 = realPath + UploadStorage.safeFilename(uploadfilef);
             uploadfilef.transferTo(new File(file1));
 
-            String file = uploadfilef.getOriginalFilename();
+            String file = UploadStorage.safeFilename(uploadfilef);
             dto.setEvent_imagepath(file);
         } else {
             EventDTO existingEvent = eservice.selectOne(dto);
