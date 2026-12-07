@@ -6,7 +6,7 @@ function Joinf() {
 	).then(response => {
 		document.getElementById('resultArea1').innerHTML = response.data;
 	}).catch(err => {
-		alert("회원가입 페이지 불러오기 실패 => " + err.message);
+		alert("회원가입 화면을 불러오지 못했습니다.");
 	});
 
 	document.getElementById('resultArea1').innerHTML = "";
@@ -31,11 +31,11 @@ function Join() {
     axios.post(url, formData, {
         headers: { "Content-Type": "multipart/form-data" }
     }).then(response => {
-        alert(`response.data : ${response.data}`);
+        alert(`처리 결과 : ${response.data}`);
         userForm();
     }).catch(err => {
         if (err.response.status === 502) alert("입력 오류");
-        else alert("시스템 오류 => " + err.message);
+        else alert("시스템 오류가 발생했습니다.");
     });
 
     document.getElementById('newPage').innerHTML = "";

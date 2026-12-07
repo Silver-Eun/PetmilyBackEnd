@@ -9,7 +9,7 @@ function pmpInsertTable() {
 	).then(response => {
 		document.getElementById('insertTableArea').innerHTML=response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 } // pmpInsertTable
 
@@ -22,7 +22,7 @@ function pInsertTable() {
 	).then(response => {
 		document.getElementById('insertTableArea').innerHTML=response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 } // pInsertTable
 
@@ -35,7 +35,7 @@ function piInsertTable() {
 	).then(response => {
 		document.getElementById('insertTableArea').innerHTML=response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 } // piInsertTable
 
@@ -48,6 +48,6 @@ function eInsertTable() {
 	).then(response => {
 		document.getElementById('insertTableArea').innerHTML=response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 } // eInsertTable

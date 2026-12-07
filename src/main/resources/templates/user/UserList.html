@@ -18,7 +18,6 @@
 <table border="1" style="width: 100%; text-align: center">
     <tr bgcolor="skyblue">
         <th>user_id</th>
-        <th>user_password</th>
         <th>user_name</th>
         <th>user_email</th>
         <th>user_birthday</th>
@@ -30,11 +29,10 @@
         <th>Delete</th>
     </tr>
     <tr th:if="${banana == null or #lists.isEmpty(banana)}">
-        <td colspan="11">회원이 없습니다</td>
+        <td colspan="10">회원이 없습니다</td>
     </tr>
     <tr th:each="s : ${banana}">
         <td th:text="${s.user_id}"></td>
-        <td th:text="${s.user_password}"></td>
         <td th:text="${s.user_name}"></td>
         <td th:text="${s.user_email}"></td>
         <td th:text="${s.user_birthday}"></td>

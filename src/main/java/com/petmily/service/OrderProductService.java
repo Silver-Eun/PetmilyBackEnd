@@ -6,6 +6,8 @@ import com.petmily.pagination.SearchCriteria;
 import java.util.List;
 
 public interface OrderProductService {
+	boolean acquireOrderCreationLock();
+	void releaseOrderCreationLock();
 	
 	// ** selectList
 	List<OrderProductDTO> selectList();

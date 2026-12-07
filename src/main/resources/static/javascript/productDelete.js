@@ -17,7 +17,7 @@ function pmpDelete(id) {
 
     }).catch(err => {
         if (err.response.status === 502) alert(err.response.data);
-        else alert("시스템 오류 : " + err.message);
+        else alert("시스템 오류가 발생했습니다.");
     });
 } // pmpDelete
 
@@ -34,7 +34,7 @@ function pDelete(id) {
 
     }).catch(err => {
         if (err.response.status === 502) alert(err.response.data);
-        else alert("시스템 오류 : " + err.message);
+        else alert("시스템 오류가 발생했습니다.");
     });
 } // pDelete
 
@@ -51,7 +51,7 @@ function piDelete(id) {
 
     }).catch(err => {
         if (err.response.status === 502) alert(err.response.data);
-        else alert("시스템 오류 : " + err.message);
+        else alert("시스템 오류가 발생했습니다.");
     });
 } // piDelete
 
@@ -68,6 +68,6 @@ function eDelete(id) {
 
     }).catch(err => {
         if (err.response.status === 502) alert(err.response.data);
-        else alert("시스템 오류 : " + err.message);
+        else alert("시스템 오류가 발생했습니다.");
     });
 } // eDelete

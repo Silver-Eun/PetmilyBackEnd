@@ -6,7 +6,7 @@ function Loginf() {
     ).then(response => {
         document.getElementById('resultArea1').innerHTML = response.data;
     }).catch(err => {
-        alert("로그인 페이지 불러오기 실패 => " + err.message);
+        alert("로그인 화면을 불러오지 못했습니다.");
     });
 
     document.getElementById('resultArea2').innerHTML = "";
@@ -33,19 +33,19 @@ function Login() {
             if (err.response.status === 401) {
                 alert("아이디 또는 비밀번호가 일치하지 않습니다.");
             } else {
-                alert("시스템 오류 => " + err.message);
+                alert("시스템 오류가 발생했습니다.");
             }
         });
 }
 
 function userLogout() {
     let url = "/api/user/logout";
-    axios.get(url)
+    axios.post(url)
         .then(response => {
             alert('로그아웃 되었습니다.');
             location.reload();
         })
         .catch(error => {
-            alert("로그아웃 실패 => " + err.message);
+            alert("로그아웃하지 못했습니다.");
         });
 }

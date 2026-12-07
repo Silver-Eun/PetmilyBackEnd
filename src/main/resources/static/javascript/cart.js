@@ -29,7 +29,7 @@ function cartList() {
 	).then(response => {
 		document.getElementById('resultArea2').innerHTML = response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 
 	document.getElementById('resultArea2').innerHTML = "";
@@ -42,7 +42,7 @@ function cartInsertf() {
 	).then(response => {
 		document.getElementById('resultArea2').innerHTML = response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 
 	document.getElementById('resultArea2').innerHTML = "";
@@ -65,7 +65,7 @@ function cartInsert() {
 				cartList();
 	}).catch( err => {
 				if ( err.response.status === 502 ) alert("입력 오류");
-				else alert("시스템 오류 : => " + err.message);
+				else alert("시스템 오류가 발생했습니다.");
 	});
 	
 	document.getElementById('resultArea2').innerHTML="";
@@ -80,7 +80,7 @@ function cDelete(user_id, product_id) {
 		cartList();
 	}).catch(err => {
 		if (err.response.status) alert(err.response.data);
-		else alert("시스템 오류 : => " + err.message);
+		else alert("시스템 오류가 발생했습니다.");
 	});
 }
 
@@ -91,7 +91,7 @@ function cartPageList(a) {
 	).then(response => {
 		document.getElementById('resultArea2').innerHTML = response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 
 	document.getElementById('resultArea2').innerHTML = "";

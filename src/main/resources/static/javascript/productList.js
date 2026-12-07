@@ -40,7 +40,7 @@ function pmProductf() {
 	).then(response => {
 		document.getElementById('resultArea1').innerHTML=response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 	
 	document.getElementById('insertTableArea').innerHTML="";
@@ -68,7 +68,7 @@ function productf(url) {
 	).then(response => {
 		document.getElementById('resultArea1').innerHTML=response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 	
 	document.getElementById('insertTableArea').innerHTML="";
@@ -96,7 +96,7 @@ function pImagef(url) {
 	).then(response => {
 		document.getElementById('resultArea1').innerHTML=response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 	
 	document.getElementById('insertTableArea').innerHTML="";
@@ -117,7 +117,7 @@ function eventf() {
 	).then(response => {
 		document.getElementById('resultArea1').innerHTML=response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 	
 	document.getElementById('insertTableArea').innerHTML="";
@@ -138,7 +138,7 @@ function showImages(id) {
 	).then(response => {
 		document.getElementById('resultArea1').innerHTML=response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 	
 	document.getElementById('insertTableArea').innerHTML="";

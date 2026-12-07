@@ -8,7 +8,7 @@ function Userupdate(id) {
             document.getElementById('resultArea1').innerHTML = response.data;
         })
         .catch(err => {
-            alert("회원정보 수정 불러오기 실패 : " + err.message);
+            alert("회원 정보를 불러오지 못했습니다.");
         });
 
     document.getElementById('resultArea1').innerHTML = "";

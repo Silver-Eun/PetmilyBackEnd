@@ -12,6 +12,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -158,6 +160,19 @@ public class RestCartController {
         try {
             String userId = (String) session.getAttribute("loginID");
             if (userId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+            if (!opservice.acquireOrderCreationLock()) {
+                return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("주문 처리 중입니다. 잠시 후 다시 시도해 주세요.");
+            }
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    try {
+                        opservice.releaseOrderCreationLock();
+                    } catch (RuntimeException e) {
+                        log.error("주문 처리 잠금을 해제하지 못했습니다.", e);
+                    }
+                }
+            });
             opdto.setUser_id(userId);
             // orderItems를 JSON 배열로 파싱
             JSONParser jsonParser = new JSONParser();

@@ -112,5 +112,6 @@ public interface BoardService {
 	int updateStatusDelete(ReviewDTO dto);
 
 	ReviewDTO getReviewTest(ReviewDTO dto);
+	int userOwnsOrderDetail(String userId, int orderKey, int productId);
 
 }

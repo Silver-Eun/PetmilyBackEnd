@@ -47,7 +47,6 @@
 - **Java 업그레이드**: Java 8 → Java 17  
 - **Spring Boot 업그레이드**: Spring Boot 2.7.17 → Spring Boot 3.2.2  
 - **빌드 시스템 변경**: Maven → Gradle
-- **데이터베이스 매핑 기술 변경**: MyBatis → **JPA (Hibernate)**
 - **템플릿 엔진 변경**: JSP → Thymeleaf  
 - **환경 변수 설정 변경**: `application.properties` → `application.yml`
 
@@ -78,3 +77,13 @@
 ### 📎 배포 링크  
 - **Petmily**: [https://petmilyreal.netlify.app/](https://petmilyreal.netlify.app/)  
 - **Petmily 관리자페이지**: [https://port-0-petmilyreal-1272llwrbm1kq.sel5.cloudtype.app/api/home](https://port-0-petmilyreal-1272llwrbm1kq.sel5.cloudtype.app/api/home)
+---
+
+### 🔄 GPT Codex 이용한 코드 수정 및 최적화 (2026.12.06 ~ )
+- **회원 API 보안 강화**: 회원 정보 조회·수정·비밀번호 변경·탈퇴 요청에서 로그인 사용자와 요청 대상 ID를 확인하고, 탈퇴 후 세션 종료 처리
+- **로그인 및 세션 보안 강화**: 존재하지 않는 ID 로그인 시 서버 오류 방지 및 로그인 성공 시 세션 ID 변경
+- **비밀번호 변경 및 재설정 기능 보완**: 현재 비밀번호·새 비밀번호 확인, 최대 72바이트 검증 적용. 비밀번호 재설정 시 등록 이메일로 임시 비밀번호를 전송하고, 계정 존재 여부가 노출되지 않도록 응답 통일 및 요청 제한 적용
+- **민감 정보 노출 방지**: 비밀번호 해시, 임시 비밀번호, 사용자 객체가 로그나 API 응답에 노출되지 않도록 수정
+- **장바구니 및 주문 보안 강화**: 장바구니 삭제와 주문 조회·취소 시 사용자 소유권 확인. 주문 금액은 DB 상품 가격과 진행 중인 할인율로 계산하고 상품·재고·수량 검증 및 트랜잭션 적용
+- **관리자 기능 및 검색 보안 강화**: 관리자 전용 경로에 `PETMILY_ADMIN_IDS` 기반 권한 확인 적용. `SearchCriteria` 허용 목록을 사용해 MyBatis 검색 컬럼 제한
+- **업로드 처리 보완**: 업로드 저장 경로를 `PETMILY_UPLOAD_DIR` 환경 변수로 설정하고 파일명과 이미지 형식 검증

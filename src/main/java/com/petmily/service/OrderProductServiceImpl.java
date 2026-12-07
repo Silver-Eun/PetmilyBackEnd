@@ -14,6 +14,16 @@ public class OrderProductServiceImpl implements OrderProductService {
 	// ** 전역변수 정의
 	@Autowired
 	OrderProductMapper mapper;
+
+	@Override
+	public boolean acquireOrderCreationLock() {
+		return Integer.valueOf(1).equals(mapper.acquireOrderCreationLock());
+	}
+
+	@Override
+	public void releaseOrderCreationLock() {
+		mapper.releaseOrderCreationLock();
+	}
 	
 	// ** selectList
 	@Override

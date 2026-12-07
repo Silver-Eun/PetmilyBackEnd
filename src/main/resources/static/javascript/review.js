@@ -14,7 +14,7 @@ function reviewDelete(id) {
 		}).catch(error => {
 			console.error(`에러 응답 = ${error.response},
 			error status = ${error.response.status},
-			error message = ${error.message}`);
+			요청 처리 중 오류가 발생했습니다 = ${error.message}`);
 		});
 	}
 }
@@ -48,7 +48,7 @@ function updateReview() {
 				reviewPagingList('board/reviewPagingList'); // 목록 새로고침
 			}).catch(error => {
 				if (error.response.status === 502) alert("입력 오류")
-				else alert("시스템 오류 : " + error.message);
+				else alert("시스템 오류가 발생했습니다.");
 			});
 	}
 }
@@ -60,6 +60,6 @@ function reviewPagingList(url) {
 	).then(response => {
 		document.getElementById('pTableListArea').innerHTML = response.data;
 	}).catch(error => {
-		alert("error message :" + error.message);
+		alert("요청 처리 중 오류가 발생했습니다.");
 	})
 }

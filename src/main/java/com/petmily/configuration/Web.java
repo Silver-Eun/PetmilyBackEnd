@@ -9,6 +9,16 @@ import com.petmily.service.UploadStorage;
 
 @Configuration
 public class Web implements WebMvcConfigurer {
+	private final AdminAuthorizationInterceptor adminAuthorizationInterceptor;
+
+	public Web(AdminAuthorizationInterceptor adminAuthorizationInterceptor) {
+		this.adminAuthorizationInterceptor = adminAuthorizationInterceptor;
+	}
+
+	@Override
+	public void addInterceptors(org.springframework.web.servlet.config.annotation.InterceptorRegistry registry) {
+		registry.addInterceptor(adminAuthorizationInterceptor);
+	}
 
 	@Override
 	public void addViewControllers(ViewControllerRegistry registry) {

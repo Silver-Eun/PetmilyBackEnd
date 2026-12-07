@@ -14,8 +14,8 @@ spring:
     multipart:
       enabled: true
       file-size-threshold: 2MB
-      max-file-size: 200MB
-      max-request-size: 215MB
+      max-file-size: 10MB
+      max-request-size: 25MB
       location: ${java.io.tmpdir}
   # 탬플릿 캐시 비활성화
   thymeleaf:

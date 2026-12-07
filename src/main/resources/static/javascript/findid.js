@@ -7,7 +7,7 @@ function findidf() {
 	).then(response => {
 		document.getElementById('resultArea1').innerHTML = response.data;
 	}).catch(err => {
-		alert("아이디 찾기 불러오기 실패 " + err.message);
+		alert("아이디 찾기 요청을 처리하지 못했습니다.");
 	});
 
 	document.getElementById('resultArea2').innerHTML = "";

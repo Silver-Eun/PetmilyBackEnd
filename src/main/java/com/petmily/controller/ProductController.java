@@ -287,7 +287,7 @@ public class ProductController {
             return new ResponseEntity<String>("** 삭제 성공 **", HttpStatus.OK);
         } else {
             log.info("** pdelete HttpStatus.BAD_GATEWAY => " + HttpStatus.BAD_GATEWAY);
-            return new ResponseEntity<String>("** 삭제 실패, Data_NotFound **", HttpStatus.BAD_GATEWAY);
+            return new ResponseEntity<String>("** 삭제 실패, 대상 정보를 찾을 수 없습니다 **", HttpStatus.BAD_GATEWAY);
         }
     }
 
@@ -401,7 +401,7 @@ public class ProductController {
             return new ResponseEntity<String>("** 삭제 성공 **", HttpStatus.OK);
         } else {
             log.info("** piDelete HttpStatus.BAD_GATEWAY => " + HttpStatus.BAD_GATEWAY);
-            return new ResponseEntity<String>("** 삭제 실패, Data_NotFound **", HttpStatus.BAD_GATEWAY);
+            return new ResponseEntity<String>("** 삭제 실패, 대상 정보를 찾을 수 없습니다 **", HttpStatus.BAD_GATEWAY);
         }
     }
 
@@ -501,7 +501,7 @@ public class ProductController {
             return new ResponseEntity<String>("** 삭제 성공 **", HttpStatus.OK);
         } else {
             log.info("** eDelete HttpStatus.BAD_GATEWAY => " + HttpStatus.BAD_GATEWAY);
-            return new ResponseEntity<String>("** 삭제 실패, Data_NotFound **", HttpStatus.BAD_GATEWAY);
+            return new ResponseEntity<String>("** 삭제 실패, 대상 정보를 찾을 수 없습니다 **", HttpStatus.BAD_GATEWAY);
         }
     } // eDelete
 

@@ -14,6 +14,7 @@ import com.petmily.domain.SearchDTO;
 import com.petmily.domain.UserDTO;
 import com.petmily.pagination.Criteria;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface BoardMapper {
@@ -111,5 +112,8 @@ public interface BoardMapper {
 	int updateStatusDelete(ReviewDTO dto);
 
 	ReviewDTO getReviewTest(ReviewDTO dto);
+
+	int userOwnsOrderDetail(@Param("user_id") String userId, @Param("order_key") int orderKey,
+			@Param("product_id") int productId);
 
 }

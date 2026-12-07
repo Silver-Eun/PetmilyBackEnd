@@ -4,6 +4,7 @@ package com.petmily.controller;
 import com.petmily.domain.UserDTO;
 import com.petmily.mapperInterface.UserMapper;
 import com.petmily.service.EmailService;
+import com.petmily.service.PasswordResetRateLimiter;
 import com.petmily.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -12,13 +13,15 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.Random;
 
@@ -32,6 +35,7 @@ public class RestUserController {
     private final EmailService eservice;
     private final UserMapper mapper;
     private final PasswordEncoder passwordEncoder;
+    private final PasswordResetRateLimiter passwordResetRateLimiter;
 
     @PostMapping(value = "/Login")
     public ResponseEntity<?> login(HttpServletRequest request, HttpServletResponse response, @RequestBody UserDTO dto) {
@@ -91,6 +95,11 @@ public class RestUserController {
 
     @PostMapping(value = "/Signup")
     public ResponseEntity<String> signup(@RequestBody UserDTO dto) {
+
+        String rawPassword = dto.getUser_password();
+        if (rawPassword == null || rawPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("비밀번호는 최대 72바이트까지 입력할 수 있습니다.");
+        }
 
         try {
             // 회원가입 시 비밀번호 암호화
@@ -159,34 +168,24 @@ public class RestUserController {
     }
 
     @PostMapping(value = "/Findpw/{userId}")
-    public ResponseEntity<String> findUserPw(@PathVariable String userId, @RequestBody UserDTO dto) {
-        String useremail = dto.getUser_email();
-        String foundUserPW = service.foundUserPw(userId, useremail);
-
-        if (foundUserPW != null) {
-            // 임시 비밀번호 생성
-            String temporaryPassword = generateTemporaryPassword(10); // 예를 들어 10자리의 임시 비밀번호 생성
-
-
-            // 임시 비밀번호를 암호화
-            String encryptedTemporaryPassword = passwordEncoder.encode(temporaryPassword);
-
-            // DB에 암호화된 임시 비밀번호 업데이트
-            boolean updated = service.randompw(userId, encryptedTemporaryPassword);
-
-            log.info("updated =" + updated);
-
-            if (updated) {
-                // 사용자의 이메일로 임시 비밀번호 전송
-                eservice.sendTemporaryPasswordEmail(useremail, temporaryPassword);
-                return ResponseEntity.ok("임시 비밀번호가 이메일로 전송되었습니다.");
-            } else {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("임시 비밀번호 업데이트에 실패했습니다.");
+    @Transactional
+    public ResponseEntity<String> findUserPw(HttpServletRequest request, @PathVariable String userId, @RequestBody UserDTO dto) {
+        final String genericResponse = "입력하신 정보가 확인되면 등록된 이메일로 비밀번호 재설정 안내를 보내드립니다.";
+        try {
+            String email = dto.getUser_email();
+            if (!passwordResetRateLimiter.allow(userId, request.getRemoteAddr())) return ResponseEntity.ok(genericResponse);
+            if (service.foundUserPw(userId, email) != null) {
+                String temporaryPassword = generateTemporaryPassword(16);
+                String encodedPassword = passwordEncoder.encode(temporaryPassword);
+                if (service.randompw(userId, encodedPassword)) {
+                    eservice.sendTemporaryPasswordEmail(email, temporaryPassword);
+                }
             }
-        } else {
-            // 해당 사용자를 찾을 수 없을 때 처리
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("해당 사용자 정보를 찾을 수 없습니다.");
+        } catch (RuntimeException e) {
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            log.error("비밀번호 재설정 요청 처리 중 오류가 발생했습니다.", e);
         }
+        return ResponseEntity.ok(genericResponse);
     }
 
     @DeleteMapping(value = "/selfDelete/{user_id}")
@@ -245,11 +244,13 @@ public class RestUserController {
     @PostMapping(value = "/pwupdate/{user_id}")
     public ResponseEntity<String> pwupdate(HttpSession session, @PathVariable("user_id") String userId, @RequestBody UserDTO dto) {
         if (!userId.equals(session.getAttribute("loginID"))) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("접근 권한이 없습니다.");
+        String newPassword = dto.getUser_password();
+        if (newPassword == null || newPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("비밀번호는 최대 72바이트까지 입력할 수 있습니다.");
+        }
         dto.setUser_id(userId);
 
         // 비밀번호 암호화
-        String newPassword = dto.getUser_password();
-        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         String encryptedPassword = passwordEncoder.encode(newPassword);
 
         // 암호화된 비밀번호를 DTO에 설정

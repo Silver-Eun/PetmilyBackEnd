@@ -30,7 +30,7 @@ public class EmailService {
                     + temporaryPassword + "</strong>입니다.</p>";
             helper.setText(htmlContent, true);
         } catch (MessagingException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("비밀번호 재설정 이메일을 준비하지 못했습니다.", e);
         }
 
         javaMailSender.send(message);

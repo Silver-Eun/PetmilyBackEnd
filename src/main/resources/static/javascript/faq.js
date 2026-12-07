@@ -13,7 +13,7 @@ function faqDelete(id) {
 		}).catch(error => {
 			console.error(`에러 응답 = ${error.response},
 			error status = ${error.response.status},
-			error message = ${error.message}`);
+			요청 처리 중 오류가 발생했습니다 = ${error.message}`);
 		});
 	}
 }
@@ -54,7 +54,7 @@ function updateFaq(id) {
 		}).catch(error => {
 			console.error(`에러 응답 = ${error.response},
 			error status = ${error.response.status},
-			error message = ${error.message}`);
+			요청 처리 중 오류가 발생했습니다 = ${error.message}`);
 		});
 	}
 }
@@ -97,7 +97,7 @@ function faqInsert() {
 		}).catch(error => {
 			console.error(`에러 응답 = ${error.response},
             error status = ${error.response.status},
-            error message = ${error.message}`);
+            요청 처리 중 오류가 발생했습니다 = ${error.message}`);
 		});
 	}
 }
@@ -109,6 +109,6 @@ function faqPagingList(url) {
 	).then(response => {
 		document.getElementById('pTableListArea').innerHTML = response.data;
 	}).catch(error => {
-		alert("error message :" + error.message);
+		alert("요청 처리 중 오류가 발생했습니다.");
 	})
 }

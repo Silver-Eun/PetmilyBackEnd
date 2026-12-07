@@ -3,11 +3,17 @@ package com.petmily.mapperInterface;
 import com.petmily.domain.OrderProductDTO;
 import com.petmily.pagination.SearchCriteria;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
 @Mapper
 public interface OrderProductMapper {
+	@Select("SELECT GET_LOCK('petmily_order_creation', 10)")
+	Integer acquireOrderCreationLock();
+
+	@Select("SELECT RELEASE_LOCK('petmily_order_creation')")
+	Integer releaseOrderCreationLock();
 
 	// selectList
 	List<OrderProductDTO> selectList();

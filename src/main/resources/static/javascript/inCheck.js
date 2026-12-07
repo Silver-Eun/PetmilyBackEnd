@@ -21,7 +21,7 @@
    => 정확하지 않으므로 (부적절, replace 를 사용)
         ...       
         } else if (!id.match(/[a-z.0-9]/gi)) {
-            alert(' ID는 영문자와 숫자로만 입력하세요. !!!')
+            alert(' 아이디는 영문자와 숫자로만 입력해 주세요. !!!')
             return false;
         }    
  */

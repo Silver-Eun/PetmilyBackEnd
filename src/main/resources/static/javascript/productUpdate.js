@@ -9,7 +9,7 @@ function pmpUpdate(id) {
 	).then(response => {
 		document.getElementById('resultArea1').innerHTML=response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 	
 	document.getElementById('insertTableArea').innerHTML="";
@@ -25,7 +25,7 @@ function pUpdate(id) {
 	).then(response => {
 		document.getElementById('resultArea1').innerHTML=response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 	
 	document.getElementById('insertTableArea').innerHTML="";
@@ -42,7 +42,7 @@ function piUpdate(id) {
 	).then(response => {
 		document.getElementById('resultArea1').innerHTML=response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 	
 	document.getElementById('insertTableArea').innerHTML="";
@@ -59,7 +59,7 @@ function eUpdate(id) {
 	).then(response => {
 		document.getElementById('resultArea1').innerHTML=response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 	
 	document.getElementById('insertTableArea').innerHTML="";

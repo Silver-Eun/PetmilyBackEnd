@@ -135,7 +135,7 @@ public class BoardController {
 	// AXIOS 사용하여 비동기 방식으로 NOTICE 글작성
 
 	// Notice DELETE
-	@GetMapping(value = "/noticeDelete")
+	@PostMapping(value = "/noticeDelete")
 	public String delete(NoticeDTO dto, Model model, RedirectAttributes rttr) {
 		String uri = "redirect:noticeList";
 

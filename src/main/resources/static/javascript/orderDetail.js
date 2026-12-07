@@ -7,7 +7,7 @@ function orderDetailList() {
 	).then(response => {
 		document.getElementById('resultArea2').innerHTML = response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 
 	document.getElementById('resultArea2').innerHTML = "";
@@ -20,7 +20,7 @@ function orderDetailInsertf() {
 	).then(response => {
 		document.getElementById('resultArea2').innerHTML = response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 
 	document.getElementById('resultArea2').innerHTML = "";
@@ -38,12 +38,12 @@ function orderDetailInsert() {
 	axios.post(url, formData,
 				{headers:{"Content-Type":"multipart/form-data"}
 	}).then( response => {
-				alert(`response.data : ${response.data}`);
+				alert(`처리 결과 : ${response.data}`);
 				// 주문상세내역 리스트로 이동
 				orderDetailList();
 	}).catch( err => {
 				if ( err.response.status === 502 ) alert("입력 오류");
-				else alert("시스템 오류 : " + err.message);
+				else alert("시스템 오류가 발생했습니다.");
 	});
 	
 	document.getElementById('resultArea2').innerHTML="";
@@ -56,7 +56,7 @@ function odDetail(order_detail_key) {
 	).then(response => {
 		document.getElementById('resultArea2').innerHTML = response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 
 	document.getElementById('resultArea2').innerHTML = "";
@@ -79,7 +79,7 @@ function orderDetailUpdate() {
 				orderDetailList();
 	}).catch( err => {
 				if ( err.response.status===502 ) alert("입력 오류");
-				else alert("시스템 오류 : " + err.message);
+				else alert("시스템 오류가 발생했습니다.");
 	});
 	
 	document.getElementById('resultArea2').innerHTML="";
@@ -94,7 +94,7 @@ function odDelete(order_key) {
 		orderDetailList();
 	}).catch(err => {
 		if (err.response.status === 502) alert(err.response.data);
-		else alert("시스템 오류 : " + err.message);
+		else alert("시스템 오류가 발생했습니다.");
 	});
 }
 
@@ -105,7 +105,7 @@ function orderDetailPageList(a) {
 	).then(response => {
 		document.getElementById('resultArea2').innerHTML = response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 
 	document.getElementById('resultArea2').innerHTML = "";

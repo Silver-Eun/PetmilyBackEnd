@@ -22,7 +22,7 @@ function UserDelete(id) {
         alert("삭제 성공 : " + response.data);
         UserList()
     }).catch(err => {
-        alert("시스템 오류 : " + err.message);
+        alert("시스템 오류가 발생했습니다.");
     });
 
 

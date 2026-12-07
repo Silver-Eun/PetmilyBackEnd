@@ -10,6 +10,8 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -144,7 +146,10 @@ public class RestBoardController {
 	}
 
 	@PostMapping(value = "/inquiry/insert", consumes = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<?> inquiryInsert(@RequestBody InquiryDTO dto) {
+	public ResponseEntity<?> inquiryInsert(HttpSession session, @RequestBody InquiryDTO dto) {
+		String userId = (String) session.getAttribute("loginID");
+		if (userId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+		dto.setInquiry_writer((String) session.getAttribute("loginName"));
 		ResponseEntity<?> result = null;
 
 		if (boardService.insertInquiry(dto) > 0) {
@@ -194,7 +199,23 @@ public class RestBoardController {
 	}
 
 	@PostMapping(value = "/review/insert", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.TEXT_PLAIN_VALUE)
-	public ResponseEntity<?> reviewInsert(ReviewDTO dto) throws IllegalStateException, IOException {
+	@Transactional
+	public ResponseEntity<?> reviewInsert(HttpSession session, ReviewDTO dto) throws IllegalStateException, IOException {
+		String userId = (String) session.getAttribute("loginID");
+		if (userId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+		if (dto.getReview_point() < 1 || dto.getReview_point() > 5
+				|| boardService.userOwnsOrderDetail(userId, dto.getOrder_key(), dto.getProduct_id()) < 1) {
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body("구매한 상품에만 리뷰를 작성할 수 있습니다.");
+		}
+		ReviewDTO existingReview = new ReviewDTO();
+		existingReview.setOrder_key(dto.getOrder_key());
+		existingReview.setProduct_id(dto.getProduct_id());
+		if (boardService.getReviewTest(existingReview) != null) {
+			return ResponseEntity.status(HttpStatus.CONFLICT).body("이미 해당 주문 상품의 리뷰가 있습니다.");
+		}
+		dto.setUser_id(userId);
+		dto.setReview_writer((String) session.getAttribute("loginName"));
+
 		ResponseEntity<?> result = null;
 
 		String realPath = UploadStorage.directory().toString() + File.separator;
@@ -289,6 +310,7 @@ public class RestBoardController {
 			log.info("HttpStatus.OK => " + HttpStatus.OK);
 			pservice.updateProductRating();
 		} else {
+			TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
 			result = ResponseEntity.status(HttpStatus.BAD_GATEWAY).body("상품후기 등록 실패");
 			log.info("Insert new Review HttpStatus => " + HttpStatus.BAD_GATEWAY);
 		}
@@ -430,7 +452,18 @@ public class RestBoardController {
 	}
 
 	@PostMapping(value = "/review/update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public ResponseEntity<?> reviewUpdate(ReviewDTO dto) throws IllegalStateException, IOException {
+	public ResponseEntity<?> reviewUpdate(HttpSession session, ReviewDTO dto) throws IllegalStateException, IOException {
+		String userId = (String) session.getAttribute("loginID");
+		if (userId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+		ReviewDTO existingReview = new ReviewDTO();
+		existingReview.setReview_id(dto.getReview_id());
+		existingReview = boardService.getReview(existingReview);
+		if (existingReview == null) return ResponseEntity.notFound().build();
+		if (boardService.userOwnsOrderDetail(userId, existingReview.getOrder_key(), existingReview.getProduct_id()) < 1) {
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body("리뷰를 수정할 권한이 없습니다.");
+		}
+		dto.setUser_id(userId);
+
 		ResponseEntity<?> result = null;
 
 		String realPath = UploadStorage.directory().toString() + File.separator;
@@ -473,19 +506,26 @@ public class RestBoardController {
 	}
 
 	@DeleteMapping(value = "/review/delete/{id}/{order_key}/{product_id}")
+	@Transactional
 	public ResponseEntity<?> reviewDelete(@PathVariable("id") int id, ReviewDTO dto, HttpServletRequest request) {
 		ResponseEntity<?> result = null;
 
-		HttpSession session = request.getSession();
-		String loggedInUserID = (String) session.getAttribute("loginID");
+		HttpSession session = request.getSession(false);
+		String loggedInUserID = session == null ? null : (String) session.getAttribute("loginID");
+		if (loggedInUserID == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
 		dto.setUser_id(loggedInUserID);
 		dto.setReview_id(id);
+		ReviewDTO review = boardService.getReview(dto);
+		if (review == null) return ResponseEntity.notFound().build();
+		dto.setOrder_key(review.getOrder_key());
+		dto.setProduct_id(review.getProduct_id());
 
 		if (boardService.deleteReview(dto) > 0 && boardService.updateStatusDelete(dto) > 0) {
 			result = ResponseEntity.status(HttpStatus.OK).body("상품후기 삭제 완료");
 			pservice.updateProductRating();
 		} else {
+			TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
 			result = ResponseEntity.status(HttpStatus.BAD_GATEWAY).body("상품후기 삭제 실패");
 		}
 

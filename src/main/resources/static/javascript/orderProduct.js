@@ -7,7 +7,7 @@ function orderList() {
 	).then(response => {
 		document.getElementById('resultArea2').innerHTML = response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 
 	document.getElementById('resultArea2').innerHTML = "";
@@ -20,7 +20,7 @@ function orderProductInsertf() {
 	).then(response => {
 		document.getElementById('resultArea2').innerHTML = response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 
 	document.getElementById('resultArea2').innerHTML = "";
@@ -38,12 +38,12 @@ function orderProductInsert() {
 	axios.post(url, formData,
 				{headers:{"Content-Type":"multipart/form-data"}
 	}).then( response => {
-				alert(`response.data:${response.data}`);
+				alert(`처리 결과:${response.data}`);
 				// 주문내역 리스트로 이동
 				orderList();
 	}).catch( err => {
 				if ( err.response.status === 502 ) alert("입력 오류");
-				else alert("시스템 오류 : " + err.message);
+				else alert("시스템 오류가 발생했습니다.");
 	});
 	
 	document.getElementById('resultArea2').innerHTML="";
@@ -57,7 +57,7 @@ function opDetail(order_key) {
 	).then(response => {
 		document.getElementById('resultArea2').innerHTML = response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 
 	document.getElementById('resultArea2').innerHTML = "";
@@ -75,12 +75,12 @@ function orderProductUpdate() {
 	axios.post(url, formData,
 				{headers:{"Content-Type":"multipart/form-data"}
 	}).then( response => {
-				alert(`response.data:${response.data}`);
+				alert(`처리 결과:${response.data}`);
 				// 주문내역 리스트로 이동
 				orderList();
 	}).catch( err => {
 				if ( err.response.status === 502 ) alert("입력 오류");
-				else alert("시스템 오류 " + err.message);
+				else alert("시스템 오류가 발생했습니다.");
 	});
 	
 	document.getElementById('resultArea2').innerHTML="";
@@ -95,7 +95,7 @@ function opDelete(order_key) {
 		orderList();
 	}).catch(err => {
 		if (err.response.status === '502') alert(err.response.data);
-		else alert("시스템 오류 : " + err.message);
+		else alert("시스템 오류가 발생했습니다.");
 	});
 }
 
@@ -106,7 +106,7 @@ function orderProduct(a) {
 	).then(response => {
 		document.getElementById('resultArea2').innerHTML = response.data;
 	}).catch(err => {
-		alert("response 실패 : " + err.message);
+		alert("요청을 처리하지 못했습니다.");
 	});
 
 	document.getElementById('resultArea2').innerHTML = "";

@@ -13,7 +13,7 @@ function inquiryDelete(id) {
 		}).catch(error => {
 			console.error(`에러 응답 = ${error.response},
 			error status = ${error.response.status},
-			error message = ${error.message}`);
+			요청 처리 중 오류가 발생했습니다 = ${error.message}`);
 		});
 	}
 }
@@ -56,7 +56,7 @@ function updateInquiryAnswer(id) {
 		}).catch(error => {
 			console.error(`에러 응답 = ${error.response},
 			error status = ${error.response.status},
-			error message = ${error.message}`);
+			요청 처리 중 오류가 발생했습니다 = ${error.message}`);
 		});
 	}
 }
@@ -68,6 +68,6 @@ function inquiryPagingList(url) {
 	).then(response => {
 		document.getElementById('pTableListArea').innerHTML = response.data;
 	}).catch(error => {
-		alert("error message :" + error.message);
+		alert("요청 처리 중 오류가 발생했습니다.");
 	})
 }

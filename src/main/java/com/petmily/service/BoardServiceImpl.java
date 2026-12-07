@@ -250,5 +250,10 @@ public class BoardServiceImpl implements BoardService {
 	public ReviewDTO getReviewTest(ReviewDTO dto) {
 		return boardMapper.getReviewTest(dto);
 	}
+
+	@Override
+	public int userOwnsOrderDetail(String userId, int orderKey, int productId) {
+		return boardMapper.userOwnsOrderDetail(userId, orderKey, productId);
+	}
 }
 // class
