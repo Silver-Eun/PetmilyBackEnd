@@ -3,6 +3,7 @@ package com.petmily.controller;
 import com.petmily.domain.UserDTO;
 import com.petmily.service.UserService;
 import com.petmily.service.EmailService;
+import com.petmily.service.PasswordResetRateLimiter;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -11,6 +12,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -20,6 +23,7 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 
 @Controller
@@ -31,6 +35,7 @@ public class UserController {
     UserService service;
     PasswordEncoder passwordEncoder;
     EmailService emailService;
+    PasswordResetRateLimiter passwordResetRateLimiter;
 
     @GetMapping(value = "/Loginf")
     public String Loginf(Model model) {
@@ -39,7 +44,7 @@ public class UserController {
         return "user/Loginf";
     }
 
-    @GetMapping(value = "/logout")
+    @PostMapping(value = "/logout")
     public String logout(HttpSession session, Model model, RedirectAttributes rttr) {
 
         session.invalidate();
@@ -48,27 +53,46 @@ public class UserController {
     } //logout
 
     @GetMapping(value = "/newpwf")
-    public String newpwf() {
+    public String newpwf(HttpSession session) {
+        if (session.getAttribute("loginID") == null) return "redirect:/api/user/Loginf";
         return "user/newpwf";
     }
 
-    // => password 만 수정
-//    @PostMapping(value = "/changePassword")
-//    public String changePassword(HttpServletRequest request, Model model, UserDTO dto) {
-//
-//        log.info("** update 성공 **");
-//        model.addAttribute("banana", dto);
-//        if (service.update(dto) > 0) {
-//            log.info("** update 성공 **");
-//        } else {
-//            log.info("** update 실패 **");
-//        }
-//
-//        return "/home";
-//    }
+    @PostMapping(value = "/changePassword")
+    public String changePassword(HttpServletRequest request,
+                                 @RequestParam String currentPassword,
+                                 @RequestParam String newPassword,
+                                 @RequestParam String confirmPassword,
+                                 RedirectAttributes redirectAttributes) {
+        HttpSession session = request.getSession(false);
+        if (session == null || !(session.getAttribute("loginID") instanceof String userId)) {
+            return "redirect:/api/user/Loginf";
+        }
+        if (newPassword.isBlank() || newPassword.getBytes(StandardCharsets.UTF_8).length > 72
+                || !newPassword.equals(confirmPassword)) {
+            redirectAttributes.addAttribute("error", "invalid");
+            return "redirect:/api/user/newpwf";
+        }
+
+        UserDTO user = service.selectOne(UserDTO.builder().user_id(userId).build());
+        if (user == null || !passwordEncoder.matches(currentPassword, user.getUser_password())) {
+            redirectAttributes.addAttribute("error", "current");
+            return "redirect:/api/user/newpwf";
+        }
+
+        user.setUser_password(passwordEncoder.encode(newPassword));
+        if (service.pwupdate(user) < 1) {
+            redirectAttributes.addAttribute("error", "failed");
+            return "redirect:/api/user/newpwf";
+        }
+
+        request.changeSessionId();
+        redirectAttributes.addAttribute("changed", "true");
+        return "redirect:/api/user/newpwf";
+    }
 
     @PostMapping(value = "/Login", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> login(HttpSession session, @RequestBody UserDTO dto) {
+    public ResponseEntity<?> login(HttpServletRequest request, @RequestBody UserDTO dto) {
         try {
             // 입력된 비밀번호
             String inputPassword = dto.getUser_password();
@@ -77,6 +101,8 @@ public class UserController {
             UserDTO storedUser = service.selectOne(dto);
 
             if (storedUser != null && passwordEncoder.matches(inputPassword, storedUser.getUser_password())) {
+                HttpSession session = request.getSession();
+                request.changeSessionId();
                 // 세션에 로그인 정보 저장
                 session.setAttribute("loginID", storedUser.getUser_id());
                 session.setAttribute("loginName", storedUser.getUser_name());
@@ -105,6 +131,10 @@ public class UserController {
 
     @PostMapping(value = "/join")
     public ResponseEntity<String> join(UserDTO dto) {
+        String rawPassword = dto.getUser_password();
+        if (rawPassword == null || rawPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("비밀번호는 최대 72바이트까지 입력할 수 있습니다.");
+        }
         try {
             // 비밀번호 암호화
             String encodedPassword = passwordEncoder.encode(dto.getUser_password());
@@ -153,25 +183,34 @@ public class UserController {
     }
 
     @PostMapping("/findpw")
-    public ResponseEntity<?> findUserPw(HttpSession session, @RequestBody UserDTO dto) {
-        String userId = dto.getUser_id();
-        String userEmail = dto.getUser_email();
-        if (service.foundUserPw(userId, userEmail) != null) {
-            String alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-            SecureRandom random = new SecureRandom();
-            StringBuilder temporaryPassword = new StringBuilder(16);
-            for (int i = 0; i < 16; i++) temporaryPassword.append(alphabet.charAt(random.nextInt(alphabet.length())));
-            if (service.randompw(userId, passwordEncoder.encode(temporaryPassword.toString()))) {
-                emailService.sendTemporaryPasswordEmail(userEmail, temporaryPassword.toString());
+    @Transactional
+    public ResponseEntity<?> findUserPw(HttpServletRequest request, @RequestBody UserDTO dto) {
+        final String genericResponse = "입력하신 정보가 확인되면 등록된 이메일로 비밀번호 재설정 안내를 보내드립니다.";
+        try {
+            String userId = dto.getUser_id();
+            String userEmail = dto.getUser_email();
+            if (!passwordResetRateLimiter.allow(userId, request.getRemoteAddr())) return ResponseEntity.ok(genericResponse);
+            if (service.foundUserPw(userId, userEmail) != null) {
+                String alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+                SecureRandom random = new SecureRandom();
+                StringBuilder temporaryPassword = new StringBuilder(16);
+                for (int i = 0; i < 16; i++) temporaryPassword.append(alphabet.charAt(random.nextInt(alphabet.length())));
+                if (service.randompw(userId, passwordEncoder.encode(temporaryPassword.toString()))) {
+                    emailService.sendTemporaryPasswordEmail(userEmail, temporaryPassword.toString());
+                }
             }
+        } catch (RuntimeException e) {
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            log.error("비밀번호 재설정 요청 처리 중 오류가 발생했습니다.", e);
         }
-        return ResponseEntity.ok("일치하는 정보가 있으면 등록된 이메일로 안내를 보냈습니다.");
+        return ResponseEntity.ok(genericResponse);
     }
 
     @GetMapping("/UserList")
     public String userList(Model model) {
-
-        model.addAttribute("banana", service.selectList());
+        var users = service.selectList();
+        users.forEach(user -> user.setUser_password(null));
+        model.addAttribute("banana", users);
 
         return "user/UserList";
     }
@@ -179,7 +218,9 @@ public class UserController {
     @GetMapping("/Updatef/{ii}")
     public String Updatef(@PathVariable("ii") String id, UserDTO dto, Model model) {
         dto.setUser_id(id);
-        model.addAttribute("banana", service.selectOne(dto));
+        UserDTO user = service.selectOne(dto);
+        if (user != null) user.setUser_password(null);
+        model.addAttribute("banana", user);
         return "user/Updatef";
     }
 
@@ -216,53 +257,7 @@ public class UserController {
             return new ResponseEntity<String>("** 삭제 성공 **", HttpStatus.OK);
         } else {
             log.info("** delete HttpStatus.BAD_GATEWAY => " + HttpStatus.BAD_GATEWAY);
-            return new ResponseEntity<String>("** 삭제 실패, Data_NotFound **", HttpStatus.BAD_GATEWAY);
+            return new ResponseEntity<String>("** 삭제 실패, 대상 정보를 찾을 수 없습니다 **", HttpStatus.BAD_GATEWAY);
         }
     }
-
-    // 비밀번호 변경
-//    @PostMapping(value = "/changePassword")
-//    public String changePassword(HttpServletRequest request, Model model,
-//                                 @RequestParam String currentPassword,
-//                                 @RequestParam String newPassword) {
-//
-//        log.info("** 비밀번호 변경 요청 **");
-//
-//        // 현재 로그인된 사용자 정보 가져오기
-//        HttpSession session = request.getSession();
-//        String userId = (String) session.getAttribute("loginID");  // 로그인된 사용자 ID 가져오기
-//
-//        if (userId == null) {
-//            log.error("사용자 미로그인 상태입니다.");
-//            return "redirect:/user/Loginf";  // 로그인 페이지로 리디렉션
-//        }
-//
-//        // 사용자 정보 조회
-//        UserDTO user = service.selectOne(UserDTO.builder().user_id(userId).build());
-//
-//        if (user == null) {
-//            log.error("사용자 정보 조회 실패");
-//            return "redirect:/user/Loginf";  // 사용자 정보가 없으면 로그인 페이지로 리디렉션
-//        }
-//
-//        // 입력된 현재 비밀번호와 저장된 비밀번호 비교
-//        if (!passwordEncoder.matches(currentPassword, user.getUser_password())) {
-//            log.error("현재 비밀번호 불일치");
-//            return "redirect:/user/Updatef/" + userId + "?error=currentPasswordMismatch";  // 비밀번호 불일치 처리
-//        }
-//
-//        // 새 비밀번호 암호화
-//        String encodedNewPassword = passwordEncoder.encode(newPassword);
-//        user.setUser_password(encodedNewPassword);  // 새로운 비밀번호 설정
-//
-//        // 비밀번호 업데이트 처리
-//        int updateResult = service.update(user);
-//        if (updateResult > 0) {
-//            log.info("비밀번호 변경 성공");
-//            return "redirect:/" ;
-//        } else {
-//            log.error("비밀번호 변경 실패");
-//            return "redirect:/" ;
-//        }
-//    }
 }

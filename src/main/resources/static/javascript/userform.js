@@ -31,7 +31,7 @@ function userForm() {
     if (loginID) {
         resultHtml +=
             `<th><a onclick="userLogout()">로그아웃</a></th>
-<!--            <th><a onclick="newpwf()">ChangePW</a></th>-->
+<th><a href="/api/user/newpwf">비밀번호 변경</a></th>
             `;
     }
 

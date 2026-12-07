@@ -1,19 +1,43 @@
 <!DOCTYPE html>
-<html lang="KO" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Petmily Administrator Page</title>
-    <script src="/javascript/findpw.js"></script>
 </head>
 <body>
-<form action="/user/changePassword" method="POST">
-    <label for="currentPassword">현재 비밀번호:</label>
-    <input type="password" id="currentPassword" name="currentPassword" required>
+<h1>비밀번호 변경</h1>
+<p id="message" role="status"></p>
+<form action="/api/user/changePassword" method="post" onsubmit="return validatePasswordChange()">
+    <label for="currentPassword">현재 비밀번호</label>
+    <input type="password" id="currentPassword" name="currentPassword" autocomplete="current-password" required>
 
-    <label for="newPassword">새 비밀번호:</label>
-    <input type="password" id="newPassword" name="newPassword" required>
-    <button type="submit">비밀번호 변경</button>
+    <label for="newPassword">새 비밀번호</label>
+    <input type="password" id="newPassword" name="newPassword" autocomplete="new-password" maxlength="72" required>
+
+    <label for="confirmPassword">새 비밀번호 확인</label>
+    <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" maxlength="72"
+           required>
+
+    <button type="submit">변경하기</button>
 </form>
+<p><a href="/api/home">홈으로</a></p>
+<script>
+    function validatePasswordChange() {
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        if (newPassword !== confirmPassword) {
+            document.getElementById('message').textContent = '새 비밀번호가 서로 일치하지 않습니다.';
+            return false;
+        }
+        return true;
+    }
 
+    const params = new URLSearchParams(window.location.search);
+    const message = document.getElementById('message');
+    if (params.get('changed') === 'true') message.textContent = '비밀번호가 변경되었습니다.';
+    else if (params.get('error') === 'current') message.textContent = '현재 비밀번호를 확인해 주세요.';
+    else if (params.get('error') === 'invalid') message.textContent = '새 비밀번호를 확인해 주세요. (최대 72자)';
+    else if (params.get('error') === 'failed') message.textContent = '비밀번호 변경에 실패했습니다. 다시 시도해 주세요.';
+</script>
 </body>
 </html>
