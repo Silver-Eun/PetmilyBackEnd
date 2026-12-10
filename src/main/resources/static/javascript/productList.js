@@ -40,6 +40,7 @@ function pmProductf() {
 	).then(response => {
 		document.getElementById('resultArea1').innerHTML=response.data;
 	}).catch(err => {
+		if (err.response && (err.response.status === 401 || err.response.status === 403)) return;
 		alert("요청을 처리하지 못했습니다.");
 	});
 	

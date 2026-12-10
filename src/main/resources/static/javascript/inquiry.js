@@ -68,6 +68,7 @@ function inquiryPagingList(url) {
 	).then(response => {
 		document.getElementById('pTableListArea').innerHTML = response.data;
 	}).catch(error => {
+		if (error.response && (error.response.status === 401 || error.response.status === 403)) return;
 		alert("요청 처리 중 오류가 발생했습니다.");
 	})
 }

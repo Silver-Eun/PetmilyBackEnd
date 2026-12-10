@@ -9,8 +9,9 @@ function UserList() {
         success: function (resultPage) {
             document.getElementById('resultArea1').innerHTML = resultPage;
         },
-        error: function () {
-            document.getElementById('resultArea1').innerHTML = "Ajax Error";
+        error: function (xhr) {
+            document.getElementById('resultArea1').innerHTML =
+                xhr.status === 401 || xhr.status === 403 ? "" : "Ajax Error";
         }
     }); //ajax
     document.getElementById('resultArea1').innerHTML = "";

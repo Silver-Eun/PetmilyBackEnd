@@ -17,12 +17,9 @@
         axios.interceptors.response.use(
             response => response,
             error => {
-                // Let the request's existing error handler show one message. If
-                // we alert here as well, the same 401/403 is reported twice.
                 if (error.response && (error.response.status === 401 || error.response.status === 403)) {
-                    error.message = error.response.status === 401
-                        ? "관리자 로그인이 필요합니다."
-                        : "관리자 권한이 없습니다.";
+                    showAuthorizationAlert(error.response.status);
+                    error.authorizationAlertShown = true;
                 }
                 return Promise.reject(error);
             }

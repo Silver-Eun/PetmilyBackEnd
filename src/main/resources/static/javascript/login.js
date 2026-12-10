@@ -43,7 +43,7 @@ function userLogout() {
     axios.post(url)
         .then(response => {
             alert('로그아웃 되었습니다.');
-            location.reload();
+            location.replace("/api/user/Loginf");
         })
         .catch(error => {
             alert("로그아웃하지 못했습니다.");
