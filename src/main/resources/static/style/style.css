@@ -89,11 +89,19 @@ a:visited {
 	text-align: center;
 	width: 70%;
 	height: 10%;
+	margin-left: auto;
+	margin-right: auto;
 }
 
 #boardDetail th, td {
 	border: 1px solid;
 	padding: 5px 5px;
+}
+
+#boardTable a,
+#boardTable a:visited {
+	color: inherit;
+	text-decoration: none;
 }
 /* 게시글페이지 테이블 스타일 끝 */
 
